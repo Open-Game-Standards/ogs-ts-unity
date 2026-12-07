@@ -114,6 +114,14 @@ rigs and haptics come to rest instead of freezing mid-move or dropping
 the session. `Time.timeScale == 0` is detected automatically (`autoDetectPause`);
 games that pause another way call `SetPaused(true/false)`. Nothing to wire.
 
+## Control
+
+If your game can tell when the player isn't controlling the object (menus,
+loading, destroyed, spectating), call `Publisher.DeclareInControl()` before
+the first tick and `Publisher.SetInControl(bool)` as the state changes.
+Motion frames carry `session.inControl` and no dynamics while it's false,
+events still go out, and derived dynamics restart when control returns.
+
 ## Gravity
 
 The session gravity in discovery follows `Physics.gravity`

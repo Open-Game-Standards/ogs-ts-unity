@@ -81,7 +81,7 @@ namespace Ogs.Telemetry.Unity
         public bool autoDetectPause = true;
 
         Core.TelemetryPublisher? _publisher;
-        bool _manualPaused, _wasPaused;
+        bool _manualPaused, _wasSuspended;
         Vector3? _physicsGravity; // last Physics.gravity declared
         Core.TelemetrySender? _sender;
         bool _tornDown;
@@ -170,17 +170,18 @@ namespace Ogs.Telemetry.Unity
             // Unity's world frame is OGS-TS native — values pass unmapped.
             // Nothing is measured while paused (C-11); resuming starts the
             // derivation fresh rather than differentiating across the pause
-            if (sendBodyDynamics && autoBindRigidbody != null && !paused)
+            bool suspended = paused || !pub.InControl;
+            if (sendBodyDynamics && autoBindRigidbody != null && !suspended)
             {
                 var rb = autoBindRigidbody;
                 var t = Time.timeAsDouble;
-                if (_wasPaused)
+                if (_wasSuspended)
                     _deriver.Reset(ToCore(rb.position), ToCore(rb.rotation), t);
                 else
                     _deriver.Sample(t, ToCore(rb.position), ToCore(rb.rotation),
                         hasVelocity: true, engineVelocity: ToCore(rb.velocity));
             }
-            _wasPaused = paused;
+            _wasSuspended = suspended;
             // real time, not game time: a paused game keeps streaming
             pub.Tick(Time.realtimeSinceStartupAsDouble);
         }
